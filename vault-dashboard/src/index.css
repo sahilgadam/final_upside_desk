@@ -1270,3 +1270,207 @@ body {
   .vd-zone-secondary { grid-template-columns: 1fr; }
   .vd-split-pane { grid-template-columns: 1fr; }
 }
+
+
+/* ========================================================
+   OTP ALTERNATIVE ACCESS UI
+   ======================================================== */
+
+   .alt-access-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    z-index: 10;
+    position: relative;
+    gap: 1.25rem;
+  }
+  
+  /* Dimmed Text with Line Dividers */
+  .alt-access-divider {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-weight: 600;
+  }
+  
+  .alt-access-divider::before,
+  .alt-access-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
+    margin: 0 12px;
+  }
+  
+  /* Glassmorphic Secondary Action Button */
+  .otp-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: rgba(147, 197, 253, 0.03);
+    border: 1px solid rgba(147, 197, 253, 0.15);
+    color: rgba(147, 197, 253, 0.7);
+    padding: 0.6rem 1.5rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    outline: none;
+  }
+  
+  /* Hover: Subtle Blue Glow & Scale */
+  .otp-button:hover:not(:disabled) {
+    background: rgba(147, 197, 253, 0.08);
+    border-color: rgba(147, 197, 253, 0.4);
+    color: #93c5fd;
+    box-shadow: 0 0 20px rgba(147, 197, 253, 0.15);
+    transform: scale(1.02);
+  }
+  
+  /* Active: Press Effect */
+  .otp-button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  
+  .otp-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .icon-spin {
+    animation: spin 1s linear infinite;
+  }
+  
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  
+  /* --- VERIFICATION PANEL STATE --- */
+  .otp-verify-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    background: rgba(10, 13, 20, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 1.5rem;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    width: 100%;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  }
+  
+  .otp-status-msg {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #6ee7b7;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #10b981;
+    box-shadow: 0 0 8px #10b981;
+    animation: pulse-dot 1.5s infinite;
+  }
+  
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.3); }
+  }
+  
+  .otp-input-wrapper {
+    position: relative;
+    width: 100%;
+  }
+  
+  .input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255, 255, 255, 0.3);
+  }
+  
+  .otp-input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 0.85rem 1rem 0.85rem 2.5rem;
+    color: #ffffff;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.25rem;
+    letter-spacing: 0.4em;
+    text-align: center;
+    transition: all 0.3s ease;
+    outline: none;
+  }
+  
+  .otp-input::placeholder {
+    color: rgba(255, 255, 255, 0.15);
+    letter-spacing: 0.4em;
+  }
+  
+  .otp-input:focus {
+    border-color: rgba(147, 197, 253, 0.5);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 0 15px rgba(147, 197, 253, 0.15);
+  }
+  
+  .otp-verify-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.15));
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #6ee7b7;
+    padding: 0.85rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  
+  .otp-verify-btn:hover:not(:disabled) {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.25));
+    border-color: #10b981;
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+    transform: translateY(-2px);
+  }
+  
+  .otp-verify-btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  
+  .otp-verify-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    filter: grayscale(100%);
+  }

@@ -15,6 +15,7 @@ import DocumentInsights from './components/dashboard/DocumentInsights.jsx';
 import RecentActivity from './components/dashboard/RecentActivity.jsx';
 import DocumentVault from './components/documents/DocumentVault.jsx';
 import GlassCard from './components/ui/GlassCard.jsx';
+import OtpFallback from './OtpFallback.jsx'; // <-- Imported the new OTP component
 import './index.css';
 
 // Automatically removes double slashes from the URL
@@ -234,6 +235,8 @@ const App = () => {
             status={accessStatus}
             onMockSuccess={mockSuccess}
             onMockFail={mockFail}
+            // 👇 Pass the mockSuccess function to trigger normal unlock animations
+            onOtpSuccess={mockSuccess} 
           />
         ) : (
           <motion.div
@@ -313,7 +316,8 @@ const App = () => {
   );
 };
 
-const LockScreen = ({ status, onMockSuccess, onMockFail }) => {
+// 👇 Added onOtpSuccess to props
+const LockScreen = ({ status, onMockSuccess, onMockFail, onOtpSuccess }) => {
   const isDenied = status === 'ACCESS DENIED';
   return (
     <motion.div
@@ -334,6 +338,12 @@ const LockScreen = ({ status, onMockSuccess, onMockFail }) => {
           : 'Awaiting cryptographic Morse sequence…'}
       </p>
       <div className="security-badge"><ShieldHalf size={16} /> MAXIMUM SECURITY LEVEL</div>
+      
+      {/* 👇 Added the OTP Fallback Component right here 👇 */}
+      <div style={{ marginTop: '2rem' }}>
+        <OtpFallback onUnlock={onOtpSuccess} />
+      </div>
+
       {MOCK_MODE && (
         <div className="mock-controls">
           <button onClick={onMockSuccess} className="btn-mock success">Mock Grant</button>

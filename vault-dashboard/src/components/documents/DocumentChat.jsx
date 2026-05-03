@@ -73,7 +73,7 @@ const DocumentChat = () => {
         <div>
           <div className="vd-label">ASK ABOUT THIS DOCUMENT</div>
           <div style={{ fontSize: 12, color: 'var(--vd-text-muted)', marginTop: 4 }}>
-            Streaming answers powered by Gemini · grounded only in this document
+            Streaming answers powered by local LLM · grounded only in this document
           </div>
         </div>
         {chatHistory.length > 0 && (

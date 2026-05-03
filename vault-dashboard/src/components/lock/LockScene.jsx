@@ -5,6 +5,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  Suspense // <-- 1. Imported Suspense
 } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment } from '@react-three/drei';
@@ -225,7 +226,10 @@ const SceneContents = forwardRef(function SceneContents(
         <LockDial ref={dialRef} idle={idleEnabled} />
       </group>
 
-      <Environment preset="night" />
+      {/* 2. Wrapped the Environment in a Suspense boundary to prevent network crashes */}
+      <Suspense fallback={null}>
+        <Environment preset="night" />
+      </Suspense>
 
       <CameraBreath enabled={idleEnabled} />
     </>
