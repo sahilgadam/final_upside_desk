@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShieldCheck, ShieldAlert, Lock, Unlock, Zap, Server, FileText, FileLock2, Image, Activity, ShieldHalf, KeyRound, Timer } from 'lucide-react';
+import { ShieldCheck, ShieldAlert, Lock, Unlock, Zap, Server, Activity, ShieldHalf, KeyRound, Timer } from 'lucide-react';
 import IrisTransition from './IrisTransition';
 import useGlitchEffect from './hooks/useGlitchEffect.jsx';
 import useVaultLogs from './hooks/useVaultLogs.js';
 import './index.css';
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000';
-const MOCK_MODE = false; // Set to true to test UI without hardware
+// Automatically removes double slashes from the URL
+const _rawUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000';
+const BACKEND_URL = _rawUrl.endsWith('/') ? _rawUrl.slice(0, -1) : _rawUrl;
+const MOCK_MODE = false; 
 const INACTIVITY_TIMEOUT = 30;
 
 const App = () => {
@@ -21,7 +23,6 @@ const App = () => {
   const [logs, setLogs] = useState([]);
   const { logs: backendLogs, isConnected: backendConnected } = useVaultLogs();
 
-  // Merge backend logs with in-memory local logs
   const mergedLogs = (() => {
     const combined = [...logs, ...backendLogs];
     const seen = new Set();
@@ -33,12 +34,12 @@ const App = () => {
     }).slice(0, 20);
   })();
   
-  // Data poll from backend proxy
   useEffect(() => {
     const interval = setInterval(async () => {
       if (MOCK_MODE) return;
       try {
-        const res = await fetch(`${BACKEND_URL}/status`);
+        // FIXED: Using /api/status
+        const res = await fetch(`${BACKEND_URL}/api/status`);
         if (res.ok) {
           const data = await res.json();
           const sText = Array.isArray(data.v0) ? data.v0[0] : data.v0;
@@ -56,7 +57,6 @@ const App = () => {
     return () => clearInterval(interval);
   }, [isUnlocked, accessStatus]);
 
-  // Auto lock
   useEffect(() => {
     let timer;
     if (isUnlocked) {
@@ -73,7 +73,6 @@ const App = () => {
     return () => clearInterval(timer);
   }, [isUnlocked]);
 
-  // Reset timer on user activity
   useEffect(() => {
     const handleActivity = () => {
       if (isUnlocked) setTimeRemaining(INACTIVITY_TIMEOUT);
@@ -110,8 +109,8 @@ const App = () => {
     setShowIris(false);
     setAccessStatus('LOCKED');
     if (!MOCK_MODE) {
-      // Set status text back to LOCKED via backend proxy
-      fetch(`${BACKEND_URL}/control`, {
+      // FIXED: Using /api/control
+      fetch(`${BACKEND_URL}/api/control`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ value: 'LOCKED', pin: 'V0' }),
@@ -159,7 +158,7 @@ const App = () => {
             onMockFail={mockFail} 
           />
         ) : (
-          <div className="dashboard-enter" style={{ width: '100%', height: '100%' }}>
+          <div key="dashboard-container" className="dashboard-enter" style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
             <Dashboard 
               onLock={handleLock} 
               timeRemaining={timeRemaining}
@@ -217,7 +216,8 @@ const Dashboard = ({ onLock, timeRemaining, isOnline, sensorData, logs, backendC
     const label = value === 1 ? 'unlock' : 'lock';
     setLastCmd(label);
     try {
-      const res = await fetch(`${url}/control`, {
+      // FIXED: Using /api/control
+      const res = await fetch(`${url}/api/control`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ value, pin: 'V2' }),
@@ -241,7 +241,7 @@ const Dashboard = ({ onLock, timeRemaining, isOnline, sensorData, logs, backendC
       </nav>
       <div className="bento-grid">
         <div className="bento-card col-span-1 row-span-2 glass-panel center-content">
-          < Unlock size={64} className="status-icon green-glow" />
+          <Unlock size={64} className="status-icon green-glow" />
           <h2 className="status-text accent-green">ACCESS GRANTED</h2>
           <p className="dim-text">Vault is securely open</p>
         </div>

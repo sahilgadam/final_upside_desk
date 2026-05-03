@@ -1,7 +1,8 @@
-/* src/hooks/useVaultLogs.js */
 import { useState, useEffect } from 'react';
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+// Automatically removes double slashes
+const _rawUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000';
+const BACKEND_URL = _rawUrl.endsWith('/') ? _rawUrl.slice(0, -1) : _rawUrl;
 
 const useVaultLogs = () => {
   const [logs, setLogs] = useState([]);
@@ -10,27 +11,22 @@ const useVaultLogs = () => {
   useEffect(() => {
     const fetchLogs = async () => {
       try {
-        const res = await fetch(`${BACKEND_URL}/logs`);
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        
-        // Normalize for UI
-        const normalized = data.logs.map(l => ({
-          id: l.id,
-          action: l.status,
-          time: l.timestamp,
-          isSuccess: l.flag === '1'
-        })).reverse().slice(0, 10);
-
-        setLogs(normalized);
-        setIsConnected(true);
+        // FIXED: Added /api/ to the path
+        const res = await fetch(`${BACKEND_URL}/api/logs`);
+        if (res.ok) {
+          const data = await res.json();
+          setLogs(data.logs || []);
+          setIsConnected(true);
+        } else {
+          setIsConnected(false);
+        }
       } catch (err) {
         setIsConnected(false);
       }
     };
 
+    fetchLogs();
     const interval = setInterval(fetchLogs, 2000);
-    fetchLogs(); // Initial fetch
     return () => clearInterval(interval);
   }, []);
 
