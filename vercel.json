@@ -2,6 +2,10 @@
   "version": 2,
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/vault-backend/server.js" },
+    {
+      "source": "/docs-api/(.*)",
+      "destination": "https://VAULT_DOCS_SERVICE_HOST/api/$1"
+    },
     { "source": "/(.*)", "destination": "/vault-dashboard/index.html" }
   ]
 }
